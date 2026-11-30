@@ -1,0 +1,6 @@
+{
+  "name": "CrossFit Motion Coach",
+  "description": "AI-powered CrossFit training assistant with real-time browser pose tracking, automatic repetition counting, live technique feedback, and adaptive coaching.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
