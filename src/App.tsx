@@ -12,6 +12,7 @@ import {
 import type {
   AppSettings,
   AppView,
+  BodyPartFocus,
   ExerciseDefinition,
   WorkoutPlan,
   WorkoutSessionRecord,
@@ -37,22 +38,26 @@ export default function App() {
     saveSettings(next);
   };
 
-  const handlePracticeExercise = (ex: ExerciseDefinition) => {
+  const handlePracticeExercise = (ex: ExerciseDefinition, bodyPartFocus?: BodyPartFocus) => {
+    const focusLabel = bodyPartFocus ?? ex.primaryFocus;
     setActivePlan({
       id: `practice-${ex.id}-${Date.now()}`,
-      title: `${ex.name} Focus`,
+      title: `${ex.name} · ${focusLabel}`,
       format: "FOR TIME",
       difficulty: ex.difficulty,
       durationSec: 600,
       rounds: 1,
       workSec: 0,
       restSec: 0,
-      description: `Single-movement form and repetition practice for ${ex.name}.`,
+      description:
+        ex.bodyPartCues[focusLabel] ??
+        `Single-movement form and repetition practice for ${ex.name}.`,
       exercises: [
         {
           id: `practice-item-${ex.id}`,
           exerciseId: ex.id,
           targetValue: ex.trackingMode === "hold" ? ex.defaultDurationSec : ex.defaultReps,
+          bodyPartFocus: focusLabel,
         },
       ],
     });

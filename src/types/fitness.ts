@@ -25,6 +25,16 @@ export type ExerciseId =
   | "box-step-ups"
   | "bodyweight-squats";
 
+export type BodyPartFocus =
+  | "Right Leg"
+  | "Left Leg"
+  | "Hips"
+  | "Glutes"
+  | "Shoulders"
+  | "Chest"
+  | "Arms"
+  | "Core";
+
 export interface ExerciseDefinition {
   id: ExerciseId;
   name: string;
@@ -33,6 +43,9 @@ export interface ExerciseDefinition {
   trackingMode: TrackingMode;
   defaultReps: number;
   defaultDurationSec: number;
+  primaryFocus: BodyPartFocus;
+  bodyParts: BodyPartFocus[];
+  bodyPartCues: Partial<Record<BodyPartFocus, string>>;
   targetMuscles: string[];
   cameraAngleTip: string;
   instructions: string[];
@@ -46,6 +59,7 @@ export interface WorkoutExerciseItem {
   id: string;
   exerciseId: ExerciseId;
   targetValue: number; // reps or hold seconds
+  bodyPartFocus?: BodyPartFocus;
 }
 
 export interface WorkoutPlan {

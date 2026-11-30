@@ -1,4 +1,15 @@
-import type { ExerciseDefinition, ExerciseId } from "../types/fitness";
+import type { BodyPartFocus, ExerciseDefinition, ExerciseId } from "../types/fitness";
+
+export const BODY_PART_OPTIONS: BodyPartFocus[] = [
+  "Right Leg",
+  "Left Leg",
+  "Hips",
+  "Glutes",
+  "Shoulders",
+  "Core",
+  "Chest",
+  "Arms",
+];
 
 export const EXERCISES: ExerciseDefinition[] = [
   {
@@ -9,7 +20,16 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 15,
     defaultDurationSec: 45,
-    targetMuscles: ["Quadriceps", "Glutes", "Core"],
+    primaryFocus: "Glutes",
+    bodyParts: ["Glutes", "Hips", "Right Leg", "Left Leg", "Core"],
+    bodyPartCues: {
+      Glutes: "Squeeze your glutes smoothly as you drive upward out of the bottom position.",
+      Hips: "Initiate by sending your hips back and finish with full hip extension at the top.",
+      "Right Leg": "Keep your right knee aligned over your right toes without drifting inward.",
+      "Left Leg": "Keep your left knee aligned over your left toes with balanced heel pressure.",
+      Core: "Brace your midsection gently to keep your chest lifted throughout the squat.",
+    },
+    targetMuscles: ["Glutes", "Quadriceps", "Hip Flexors", "Core"],
     cameraAngleTip: "Face the camera at a slight 30-45° angle, 6-8 ft back, with feet and head fully visible.",
     instructions: [
       "Stand with your feet shoulder-width apart and toes pointed slightly outward.",
@@ -33,7 +53,15 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 12,
     defaultDurationSec: 45,
-    targetMuscles: ["Chest", "Triceps", "Front Shoulders", "Core"],
+    primaryFocus: "Shoulders",
+    bodyParts: ["Shoulders", "Chest", "Arms", "Core"],
+    bodyPartCues: {
+      Shoulders: "Keep shoulders packed down away from your ears and elbows at roughly 45°.",
+      Chest: "Lower your chest smoothly toward the floor with controlled tempo.",
+      Arms: "Press evenly through both palms until your elbows reach comfortable extension.",
+      Core: "Brace your abs and glutes so your hips stay level with your shoulders.",
+    },
+    targetMuscles: ["Front Shoulders", "Chest", "Triceps", "Core"],
     cameraAngleTip: "Place the camera to your side at low height (floor or shin level) so shoulders, elbows, hips, and ankles are visible.",
     instructions: [
       "Start in a strong high plank with hands slightly wider than shoulder-width apart.",
@@ -56,7 +84,15 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 12,
     defaultDurationSec: 45,
-    targetMuscles: ["Quadriceps", "Glutes", "Hamstrings"],
+    primaryFocus: "Right Leg",
+    bodyParts: ["Right Leg", "Left Leg", "Glutes", "Hips"],
+    bodyPartCues: {
+      "Right Leg": "Lead with your right leg, keeping your right knee stacked over your mid-foot.",
+      "Left Leg": "Lead with your left leg, driving smoothly through your left heel to stand.",
+      Glutes: "Keep your torso upright and press through the front heel to engage the glutes.",
+      Hips: "Keep both hips square forward without tilting side-to-side during the split stance.",
+    },
+    targetMuscles: ["Right & Left Quadriceps", "Glutes", "Hips", "Hamstrings"],
     cameraAngleTip: "Stand 6-8 ft back facing the camera or at a 45° angle so both knees and feet remain inside the frame.",
     instructions: [
       "Begin standing tall with feet hip-width apart and hands on hips or by your sides.",
@@ -79,7 +115,17 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 10,
     defaultDurationSec: 45,
-    targetMuscles: ["Full Body", "Chest", "Legs", "Cardio"],
+    primaryFocus: "Shoulders",
+    bodyParts: ["Shoulders", "Chest", "Hips", "Right Leg", "Left Leg", "Core"],
+    bodyPartCues: {
+      Shoulders: "Stack shoulders directly over your wrists as you plant your hands on the floor.",
+      Chest: "Control your chest descent and press cleanly into the upward transition.",
+      Hips: "Pop or step your hips smoothly back into plank alignment without sagging.",
+      "Right Leg": "Land softly on your right foot with a slight knee bend.",
+      "Left Leg": "Land softly on your left foot, keeping feet balanced shoulder-width apart.",
+      Core: "Stay braced through the plank phase to protect your lower back.",
+    },
+    targetMuscles: ["Shoulders", "Chest", "Hips", "Legs", "Core"],
     cameraAngleTip: "Use a side or 45° angle at 7-9 ft distance so both standing reach and floor plank positions stay in frame.",
     instructions: [
       "Start standing tall with feet shoulder-width apart.",
@@ -102,7 +148,16 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 25,
     defaultDurationSec: 40,
-    targetMuscles: ["Shoulders", "Calves", "Cardiovascular System"],
+    primaryFocus: "Shoulders",
+    bodyParts: ["Shoulders", "Arms", "Hips", "Right Leg", "Left Leg"],
+    bodyPartCues: {
+      Shoulders: "Sweep arms smoothly overhead without shrugging your shoulders toward your ears.",
+      Arms: "Keep slight softness in your elbows as your arms arc up and down.",
+      Hips: "Keep your hips level and centered as your feet jump out and back together.",
+      "Right Leg": "Land lightly on the ball of your right foot with a soft knee.",
+      "Left Leg": "Land lightly on the ball of your left foot in sync with your right leg.",
+    },
+    targetMuscles: ["Shoulders", "Hips", "Calves", "Arms"],
     cameraAngleTip: "Face the camera straight on, 6-8 ft back, leaving headroom above your raised hands.",
     instructions: [
       "Stand upright with feet together and arms resting comfortably by your sides.",
@@ -125,7 +180,15 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "hold",
     defaultReps: 30,
     defaultDurationSec: 30,
-    targetMuscles: ["Deep Core", "Shoulders", "Glutes"],
+    primaryFocus: "Core",
+    bodyParts: ["Core", "Shoulders", "Glutes", "Hips"],
+    bodyPartCues: {
+      Core: "Draw your ribs gently toward your hips and breathe steadily throughout the hold.",
+      Shoulders: "Press the floor away evenly through your forearms or palms to stabilize your shoulders.",
+      Glutes: "Lightly squeeze your glutes to help keep your pelvis neutral.",
+      Hips: "Hold your hips steady in line with your shoulders and ankles without sagging or piking.",
+    },
+    targetMuscles: ["Core", "Shoulders", "Glutes", "Hips"],
     cameraAngleTip: "Set the camera at floor level in a side profile showing your head, shoulders, hips, and ankles.",
     instructions: [
       "Set forearms or palms directly beneath your shoulders.",
@@ -148,7 +211,13 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 15,
     defaultDurationSec: 45,
-    targetMuscles: ["Abdominals", "Hip Flexors"],
+    primaryFocus: "Core",
+    bodyParts: ["Core", "Hips"],
+    bodyPartCues: {
+      Core: "Curl smoothly through your abdominals without yanking forward on your neck.",
+      Hips: "Keep your hips grounded and steady as your torso rises toward your knees.",
+    },
+    targetMuscles: ["Core", "Abdominals", "Hips"],
     cameraAngleTip: "Position the camera in a side profile on the floor so your torso, hips, and bent knees are clear.",
     instructions: [
       "Lie on your back with knees bent and feet flat on the floor (or butterfly soles together).",
@@ -171,7 +240,16 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 20,
     defaultDurationSec: 40,
-    targetMuscles: ["Core", "Hip Flexors", "Shoulders"],
+    primaryFocus: "Hips",
+    bodyParts: ["Hips", "Core", "Shoulders", "Right Leg", "Left Leg"],
+    bodyPartCues: {
+      Hips: "Keep your hips level and low as your knees drive alternately forward.",
+      Core: "Brace your midsection to prevent hip bounce between knee switches.",
+      Shoulders: "Keep shoulders steady over your wrists without drifting backward.",
+      "Right Leg": "Drive your right knee cleanly toward your chest, then extend straight back.",
+      "Left Leg": "Drive your left knee cleanly forward with steady rhythm.",
+    },
+    targetMuscles: ["Hips", "Core", "Shoulders", "Right & Left Legs"],
     cameraAngleTip: "Place the camera in a low side profile so your shoulders, hips, and driving knees stay visible.",
     instructions: [
       "Begin in a steady high plank with hands stacked under your shoulders.",
@@ -194,7 +272,15 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 12,
     defaultDurationSec: 45,
-    targetMuscles: ["Glutes", "Quadriceps", "Calves"],
+    primaryFocus: "Left Leg",
+    bodyParts: ["Right Leg", "Left Leg", "Glutes", "Hips"],
+    bodyPartCues: {
+      "Right Leg": "Step up firmly with your whole right foot on the box and drive through the heel.",
+      "Left Leg": "Step up firmly with your whole left foot centered on the box without knee wobble.",
+      Glutes: "Press through the top heel to activate the glute before extending fully on top.",
+      Hips: "Stand tall at full hip extension on top of the box before stepping back down.",
+    },
+    targetMuscles: ["Glutes", "Right & Left Legs", "Hips", "Calves"],
     cameraAngleTip: "Frame your full body from a 45° front-side angle with your sturdy step or box clearly visible.",
     instructions: [
       "Stand facing a sturdy step, bench, or plyo box at a comfortable height.",
@@ -217,7 +303,16 @@ export const EXERCISES: ExerciseDefinition[] = [
     trackingMode: "reps",
     defaultReps: 15,
     defaultDurationSec: 45,
-    targetMuscles: ["Quadriceps", "Glutes", "Hamstrings", "Core"],
+    primaryFocus: "Hips",
+    bodyParts: ["Hips", "Glutes", "Right Leg", "Left Leg", "Core"],
+    bodyPartCues: {
+      Hips: "Sit your hips back and down smoothly while keeping your heels grounded.",
+      Glutes: "Drive evenly through both feet to engage your glutes on the ascent.",
+      "Right Leg": "Track your right knee outward over your right toes throughout the descent.",
+      "Left Leg": "Keep equal weight through your left leg and avoid shifting side to side.",
+      Core: "Extend arms forward and keep your torso upright as you descend.",
+    },
+    targetMuscles: ["Hips", "Glutes", "Quadriceps", "Core"],
     cameraAngleTip: "Stand 6-8 ft back facing the camera or at a 30° angle with your full silhouette visible.",
     instructions: [
       "Position your feet slightly wider than hip-width with arms extended forward for balance.",

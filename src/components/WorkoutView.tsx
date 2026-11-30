@@ -413,7 +413,7 @@ export function WorkoutView({
 
       const nextEx = workoutPlan.exercises[s.exIdx];
       const nextDef = EXERCISE_MAP[nextEx.exerciseId];
-      trackerRef.current.reset(nextEx.exerciseId);
+      trackerRef.current.reset(nextEx.exerciseId, nextEx.bodyPartFocus);
 
       setCurrentExIndex(s.exIdx);
       setCurrentRound(s.round);
@@ -456,7 +456,7 @@ export function WorkoutView({
       feedbackEvents: [],
     };
     holdAccumulatorRef.current = 0;
-    trackerRef.current.reset(firstEx.exerciseId);
+    trackerRef.current.reset(firstEx.exerciseId, firstEx.bodyPartFocus);
 
     setStage("active");
     onRunningChange(true);
@@ -563,7 +563,7 @@ export function WorkoutView({
           holdAccumulatorRef.current = 0;
           const nextEx = workoutPlan.exercises[s.exIdx];
           const nextDef = EXERCISE_MAP[nextEx.exerciseId];
-          trackerRef.current.reset(nextEx.exerciseId);
+          trackerRef.current.reset(nextEx.exerciseId, nextEx.bodyPartFocus);
           setCurrentExIndex(s.exIdx);
           setCurrentRound(s.round);
           setCurrentReps(0);
@@ -735,6 +735,7 @@ export function WorkoutView({
             }
 
             if (ctx && landmarks && settings.showSkeleton) {
+              const activeEx = workoutPlan.exercises[s.exIdx];
               drawPoseSkeleton(ctx, landmarks, canvas.width, canvas.height, {
                 mirrored,
                 showAngles: settings.showAngles,
@@ -742,9 +743,11 @@ export function WorkoutView({
                 angleLabel: analysis.primaryAngleLabel,
                 hasCaution: analysis.feedbackSeverity === "caution" && !!analysis.feedbackMessage,
                 phase: analysis.phase,
+                bodyPartFocus: activeEx?.bodyPartFocus,
               });
             }
           } else if (ctx && landmarks && settings.showSkeleton) {
+            const activeEx = workoutPlan.exercises[s.exIdx];
             drawPoseSkeleton(ctx, landmarks, canvas.width, canvas.height, {
               mirrored,
               showAngles: false,
@@ -752,6 +755,7 @@ export function WorkoutView({
               angleLabel: "",
               hasCaution: false,
               phase: "ready",
+              bodyPartFocus: activeEx?.bodyPartFocus,
             });
           }
         }
@@ -975,7 +979,14 @@ export function WorkoutView({
                           0{idx + 1}
                         </span>
                         <div>
-                          <div className="text-sm font-semibold text-white">{def.name}</div>
+                          <div className="text-sm font-semibold text-white">
+                            {def.name}
+                            {item.bodyPartFocus && (
+                              <span className="ml-2 text-xs font-medium text-orange-400">
+                                · {item.bodyPartFocus}
+                              </span>
+                            )}
+                          </div>
                           <div className="text-xs text-zinc-400">{def.cameraAngleTip}</div>
                         </div>
                       </div>
@@ -1039,6 +1050,7 @@ export function WorkoutView({
               <div className="w-20 shrink-0">
                 <ExerciseDemoSvg
                   exerciseId={workoutPlan.exercises[0].exerciseId}
+                  highlightFocus={workoutPlan.exercises[0].bodyPartFocus ?? "All"}
                   className="w-full h-16"
                 />
               </div>
@@ -1284,7 +1296,9 @@ export function WorkoutView({
               {/* Current Exercise & Giant Counter */}
               <div className="rounded-xl border border-white/10 bg-[#0A0B0E] p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-orange-400">Current Exercise</span>
+                  <span className="text-xs font-medium text-orange-400">
+                    Current Exercise · {currentItem.bodyPartFocus ?? currentDef.primaryFocus} Focus
+                  </span>
                   <span className="font-mono text-xs text-zinc-400">
                     Phase: {phaseLabel}
                   </span>

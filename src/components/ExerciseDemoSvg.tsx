@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ExerciseId } from "../types/fitness";
+import type { BodyPartFocus, ExerciseId } from "../types/fitness";
 
 interface Point {
   x: number;
@@ -399,12 +399,39 @@ function getKeyframes(id: ExerciseId): { start: PoseKeyframes; mid: PoseKeyframe
 interface ExerciseDemoSvgProps {
   exerciseId: ExerciseId;
   animate?: boolean;
+  highlightFocus?: BodyPartFocus | "All";
   className?: string;
+}
+
+function getFocusedIndices(focus?: BodyPartFocus | "All"): {
+  segments: Set<number>;
+  joints: Set<number>;
+} {
+  switch (focus) {
+    case "Right Leg":
+      return { segments: new Set([9, 10]), joints: new Set([6, 8, 10]) };
+    case "Left Leg":
+      return { segments: new Set([7, 8]), joints: new Set([6, 7, 9]) };
+    case "Hips":
+    case "Glutes":
+      return { segments: new Set([7, 9]), joints: new Set([6, 7, 8]) };
+    case "Shoulders":
+      return { segments: new Set([1, 3, 5]), joints: new Set([0, 1]) };
+    case "Chest":
+      return { segments: new Set([1, 2]), joints: new Set([0, 1]) };
+    case "Arms":
+      return { segments: new Set([3, 4, 5, 6]), joints: new Set([0, 1, 2, 3, 4, 5]) };
+    case "Core":
+      return { segments: new Set([2]), joints: new Set([0, 1, 6]) };
+    default:
+      return { segments: new Set(), joints: new Set() };
+  }
 }
 
 export function ExerciseDemoSvg({
   exerciseId,
   animate = true,
+  highlightFocus = "All",
   className = "w-full h-44",
 }: ExerciseDemoSvgProps) {
   const [phaseT, setPhaseT] = useState(0);
@@ -459,6 +486,9 @@ export function ExerciseDemoSvg({
     p.ankleR,
   ];
 
+  const hasFilterFocus = highlightFocus !== "All";
+  const focused = getFocusedIndices(highlightFocus);
+
   return (
     <svg
       viewBox="0 0 220 180"
@@ -486,18 +516,30 @@ export function ExerciseDemoSvg({
       )}
 
       {/* Skeleton limbs */}
-      {segments.map(([a, b], idx) => (
-        <line
-          key={idx}
-          x1={a.x}
-          y1={a.y}
-          x2={b.x}
-          y2={b.y}
-          stroke={idx < 3 ? "#F4F4F6" : "#F97316"}
-          strokeWidth={idx === 2 ? 4 : 3.2}
-          strokeLinecap="round"
-        />
-      ))}
+      {segments.map(([a, b], idx) => {
+        const isFocusedSeg = focused.segments.has(idx);
+        const strokeColor = hasFilterFocus
+          ? isFocusedSeg
+            ? "#F97316"
+            : "rgba(255, 255, 255, 0.22)"
+          : idx < 3
+            ? "#F4F4F6"
+            : "#F97316";
+        const width = hasFilterFocus && isFocusedSeg ? 5 : idx === 2 ? 4 : 3.2;
+
+        return (
+          <line
+            key={idx}
+            x1={a.x}
+            y1={a.y}
+            x2={b.x}
+            y2={b.y}
+            stroke={strokeColor}
+            strokeWidth={width}
+            strokeLinecap="round"
+          />
+        );
+      })}
 
       {/* Head */}
       <circle
@@ -505,22 +547,42 @@ export function ExerciseDemoSvg({
         cy={p.head.y}
         r="9"
         fill="#12141A"
-        stroke="#F4F4F6"
+        stroke={hasFilterFocus ? "rgba(244,244,246,0.35)" : "#F4F4F6"}
         strokeWidth="2.5"
       />
 
       {/* Joint landmarks */}
-      {joints.map((j, idx) => (
-        <circle
-          key={idx}
-          cx={j.x}
-          cy={j.y}
-          r="3.2"
-          fill="#0A0B0E"
-          stroke={idx === 6 ? "#EF4444" : "#FB923C"}
-          strokeWidth="2"
-        />
-      ))}
+      {joints.map((j, idx) => {
+        const isFocusedJoint = focused.joints.has(idx);
+        return (
+          <g key={idx}>
+            {hasFilterFocus && isFocusedJoint && (
+              <circle
+                cx={j.x}
+                cy={j.y}
+                r="7.5"
+                fill="rgba(249, 115, 22, 0.22)"
+              />
+            )}
+            <circle
+              cx={j.x}
+              cy={j.y}
+              r={hasFilterFocus && isFocusedJoint ? 4.2 : 3.2}
+              fill="#0A0B0E"
+              stroke={
+                hasFilterFocus
+                  ? isFocusedJoint
+                    ? "#EF4444"
+                    : "rgba(255, 255, 255, 0.25)"
+                  : idx === 6
+                    ? "#EF4444"
+                    : "#FB923C"
+              }
+              strokeWidth="2"
+            />
+          </g>
+        );
+      })}
     </svg>
   );
 }

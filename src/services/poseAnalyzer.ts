@@ -4,6 +4,7 @@ import {
   type NormalizedLandmark,
 } from "@mediapipe/tasks-vision";
 import type {
+  BodyPartFocus,
   ExerciseId,
   MovementPhase,
   PoseAnalysisResult,
@@ -156,6 +157,68 @@ export interface SkeletonDrawOptions {
   angleLabel: string;
   hasCaution: boolean;
   phase: MovementPhase;
+  bodyPartFocus?: BodyPartFocus;
+}
+
+function getFocusLandmarks(focus?: BodyPartFocus): Set<number> {
+  switch (focus) {
+    case "Right Leg":
+      return new Set([
+        LANDMARK.RIGHT_HIP,
+        LANDMARK.RIGHT_KNEE,
+        LANDMARK.RIGHT_ANKLE,
+        LANDMARK.RIGHT_HEEL,
+        LANDMARK.RIGHT_FOOT_INDEX,
+      ]);
+    case "Left Leg":
+      return new Set([
+        LANDMARK.LEFT_HIP,
+        LANDMARK.LEFT_KNEE,
+        LANDMARK.LEFT_ANKLE,
+        LANDMARK.LEFT_HEEL,
+        LANDMARK.LEFT_FOOT_INDEX,
+      ]);
+    case "Hips":
+    case "Glutes":
+      return new Set([
+        LANDMARK.LEFT_HIP,
+        LANDMARK.RIGHT_HIP,
+        LANDMARK.LEFT_KNEE,
+        LANDMARK.RIGHT_KNEE,
+      ]);
+    case "Shoulders":
+      return new Set([
+        LANDMARK.LEFT_SHOULDER,
+        LANDMARK.RIGHT_SHOULDER,
+        LANDMARK.LEFT_ELBOW,
+        LANDMARK.RIGHT_ELBOW,
+      ]);
+    case "Chest":
+      return new Set([
+        LANDMARK.LEFT_SHOULDER,
+        LANDMARK.RIGHT_SHOULDER,
+        LANDMARK.LEFT_HIP,
+        LANDMARK.RIGHT_HIP,
+      ]);
+    case "Arms":
+      return new Set([
+        LANDMARK.LEFT_SHOULDER,
+        LANDMARK.RIGHT_SHOULDER,
+        LANDMARK.LEFT_ELBOW,
+        LANDMARK.RIGHT_ELBOW,
+        LANDMARK.LEFT_WRIST,
+        LANDMARK.RIGHT_WRIST,
+      ]);
+    case "Core":
+      return new Set([
+        LANDMARK.LEFT_SHOULDER,
+        LANDMARK.RIGHT_SHOULDER,
+        LANDMARK.LEFT_HIP,
+        LANDMARK.RIGHT_HIP,
+      ]);
+    default:
+      return new Set();
+  }
 }
 
 export function drawPoseSkeleton(
@@ -176,6 +239,9 @@ export function drawPoseSkeleton(
       ? "rgba(16, 185, 129, 0.92)"
       : "rgba(249, 115, 22, 0.9)";
 
+  const focusSet = getFocusLandmarks(options.bodyPartFocus);
+  const hasFocus = focusSet.size > 0;
+
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -186,11 +252,16 @@ export function drawPoseSkeleton(
     const b = landmarks[endIdx];
     if (!isLandmarkVisible(a, 0.35) || !isLandmarkVisible(b, 0.35)) continue;
 
+    const isFocusedSeg = hasFocus && focusSet.has(startIdx) && focusSet.has(endIdx);
     ctx.beginPath();
     ctx.moveTo(mapX(a.x), mapY(a.y));
     ctx.lineTo(mapX(b.x), mapY(b.y));
-    ctx.strokeStyle = lineColor;
-    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = isFocusedSeg
+      ? "#FACC15"
+      : hasFocus
+        ? "rgba(255, 255, 255, 0.35)"
+        : lineColor;
+    ctx.lineWidth = isFocusedSeg ? 5.5 : 3.5;
     ctx.stroke();
   }
 
@@ -203,7 +274,7 @@ export function drawPoseSkeleton(
     ctx.beginPath();
     ctx.moveTo(mapX(nose.x), mapY(nose.y));
     ctx.lineTo(mapX(midShoulder.x), mapY(midShoulder.y));
-    ctx.strokeStyle = lineColor;
+    ctx.strokeStyle = hasFocus ? "rgba(255, 255, 255, 0.35)" : lineColor;
     ctx.lineWidth = 3;
     ctx.stroke();
   }
@@ -214,13 +285,27 @@ export function drawPoseSkeleton(
     if (!isLandmarkVisible(lm, 0.35)) continue;
     const x = mapX(lm.x);
     const y = mapY(lm.y);
+    const isFocusedJoint = hasFocus && focusSet.has(idx);
+
+    if (isFocusedJoint) {
+      ctx.beginPath();
+      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(249, 115, 22, 0.28)";
+      ctx.fill();
+    }
 
     ctx.beginPath();
-    ctx.arc(x, y, idx === LANDMARK.NOSE ? 6 : 5, 0, Math.PI * 2);
+    ctx.arc(x, y, isFocusedJoint ? 6.5 : idx === LANDMARK.NOSE ? 6 : 5, 0, Math.PI * 2);
     ctx.fillStyle = "#0A0B0E";
     ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = idx === LANDMARK.NOSE ? "#FFFFFF" : lineColor;
+    ctx.lineWidth = isFocusedJoint ? 3 : 2.5;
+    ctx.strokeStyle = isFocusedJoint
+      ? "#F97316"
+      : idx === LANDMARK.NOSE
+        ? "#FFFFFF"
+        : hasFocus
+          ? "rgba(255, 255, 255, 0.4)"
+          : lineColor;
     ctx.stroke();
   }
 
@@ -250,6 +335,7 @@ export function drawPoseSkeleton(
 
 export class ExerciseRepTracker {
   private exerciseId: ExerciseId;
+  private bodyPartFocus?: BodyPartFocus;
   private phase: MovementPhase = "ready";
   private smoothedAngle: number | null = null;
   private smoothedSecondary: number | null = null;
@@ -263,12 +349,14 @@ export class ExerciseRepTracker {
   private baselineStandingHipY: number | null = null;
   private burpeePlankReached = false;
 
-  constructor(exerciseId: ExerciseId) {
+  constructor(exerciseId: ExerciseId, bodyPartFocus?: BodyPartFocus) {
     this.exerciseId = exerciseId;
+    this.bodyPartFocus = bodyPartFocus;
   }
 
-  reset(exerciseId?: ExerciseId) {
+  reset(exerciseId?: ExerciseId, bodyPartFocus?: BodyPartFocus) {
     if (exerciseId) this.exerciseId = exerciseId;
+    this.bodyPartFocus = bodyPartFocus;
     this.phase = "ready";
     this.smoothedAngle = null;
     this.smoothedSecondary = null;
@@ -553,12 +641,22 @@ export class ExerciseRepTracker {
       case "lunges": {
         const leftKnee = calculateAngle(lh, lk, la);
         const rightKnee = calculateAngle(rh, rk, ra);
-        const activeKnee = Math.min(leftKnee, rightKnee);
+        const activeKnee =
+          this.bodyPartFocus === "Right Leg"
+            ? rightKnee
+            : this.bodyPartFocus === "Left Leg"
+              ? leftKnee
+              : Math.min(leftKnee, rightKnee);
         const kneeAngle = this.smooth(this.smoothedAngle, activeKnee);
         this.smoothedAngle = kneeAngle;
 
         primaryAngle = kneeAngle;
-        angleLabel = "Front Knee";
+        angleLabel =
+          this.bodyPartFocus === "Right Leg"
+            ? "Right Knee"
+            : this.bodyPartFocus === "Left Leg"
+              ? "Left Knee"
+              : "Front Knee";
 
         if (this.phase === "ready") {
           if (kneeAngle < 145) {
